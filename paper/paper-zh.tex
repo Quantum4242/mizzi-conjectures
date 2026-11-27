@@ -1,0 +1,188 @@
+\documentclass[UTF8,11pt,fontset=none]{ctexart}
+% TrueType CJK fonts with embedded Unicode maps for PDF readers.
+\setCJKmainfont[AutoFakeBold=2,ItalicFont={AR PL KaitiM GB}]{AR PL SungtiL GB}
+\setCJKsansfont[AutoFakeBold=2]{AR PL SungtiL GB}
+\setCJKmonofont{AR PL SungtiL GB}
+\usepackage[a4paper,margin=27mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,xcolor}
+\usepackage{tikz}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+\newtheorem{theorem}{定理}
+\newtheorem{lemma}[theorem]{引理}
+\newtheorem{corollary}[theorem]{推论}
+\renewcommand{\proofname}{证明}
+\newcommand{\CDC}{\operatorname{CDC}}
+\newcommand{\Aut}{\operatorname{Aut}}
+\newcommand{\Z}{\mathbb Z}
+\title{TF 同构伴随图与不稳定非对称图中的环打包：Mizzi 猜想的证明}
+\author{}
+\date{2026 年 11 月 27 日}
+\begin{document}
+\maketitle
+\begin{abstract}
+本文给出 Mizzi 关于典范双覆盖的两个环存在性猜想的统一证明。对于具有同构典范双覆盖的有限连通非同构简单图，存在奇数 $k$，使其中一个图含有两个顶点互不相交的 $k$ 环，另一个图含有 $2k$ 环。对于有限连通不稳定非对称图，进一步证明存在奇素数 $p$ 与奇数 $k\geq3$，使图中存在一个 $k$ 环和 $(p-1)/2$ 个 $2k$ 环组成的两两顶点不相交的环打包。证明的核心是非平凡置换轨道的商图及循环标号集合上的反射返回映射。配套 Lean 4 源码形式化了两个结论及加强定理；同时提供本地编译与公理审计记录。
+\end{abstract}
+\noindent\textbf{关键词：} 典范双覆盖；双重同构；非对称图；环打包；置换轨道。\\
+\textbf{MSC 2020：} 05C25，05C38，05C60。
+
+\section{引言}
+图及其典范双覆盖的对称性结构可能不同，两个非同构图甚至可能具有同构的典范双覆盖。双重同构（two-fold isomorphism，简称 TF 同构）为上述现象提供了代数描述，参见文献\cite{Mizzi,LMS,Bychawski}。Mizzi 在文献\cite{Mizzi}第 4 版第 7 节提出了两个关于奇环与长度加倍的偶环共同出现的猜想。其中第一个猜想已有不超过 9 个顶点的连通图枚举结果支持。第二个猜想要求图具有平凡自同构群，即图是非对称的。文献\cite{Srivastava}等针对早期表述的反例表明这一限制具有必要性。
+
+本文中的图均为有限简单无向图。环是通常意义下的简单环，不要求是诱导子图；环打包指两两顶点不相交的环组成的子图。
+
+\begin{theorem}\label{thm:first}
+设 $G,H$ 为连通非同构图，满足 $\CDC(G)\cong\CDC(H)$。则存在奇数 $k\geq3$，使 $G,H$ 中一个图含有两个顶点互不相交的 $C_k$，另一个图含有一个 $C_{2k}$。
+\end{theorem}
+\begin{theorem}\label{thm:second}
+设 $G$ 为连通、不稳定的非对称图。则存在奇素数 $p$ 与奇数 $k\geq3$，使下列不交并为 $G$ 的子图：
+\[
+ C_k\ \sqcup\ \bigsqcup_{j=1}^{(p-1)/2} C_{2k}.
+\]
+\end{theorem}
+\begin{corollary}\label{cor:second}
+任意连通不稳定非对称图均含有顶点互不相交的长度为 $k$ 和 $2k$ 的环，其中 $k\geq3$ 为奇数。
+\end{corollary}
+定理\ref{thm:first}对应文献\cite{Mizzi}中的第一个猜想；推论\ref{cor:second}在第二个猜想的基础上增加了顶点不相交性，定理\ref{thm:second}进一步给出定量环打包结论。两个定理都无须额外假设图的不同顶点具有不同邻域（vertex-determining）。本文的 TF 自同构归约与既有研究相关，尤其是文献\cite[定理 6.2]{Bychawski}中的奇数阶群结构与独立轨道结论，以及该文献第 7 节的邻接矩阵表示。本文着重研究如何从非二分的非平凡轨道商图出发，通过反射提升得到环打包。
+
+\section{预备知识}
+设图的顶点集为 $V$，邻接关系记为 $A(x,y)$。其典范双覆盖的顶点集为 $V\times\{0,1\}$，邻接关系为
+\[
+ (x,i)\sim(y,j)\iff i\ne j\ \text{且}\ A(x,y).
+\]
+以三角形为例，典范双覆盖为六环；每条原图边在两层之间产生两条边，如图\ref{fig:cdc} 所示。
+
+\begin{figure}[!htbp]
+\centering
+\input{figures/cdc.tex}
+\caption{三角形的典范双覆盖。下标 $0,1$ 区分两层；每条覆盖边连接不同层。}\label{fig:cdc}
+\end{figure}
+
+普通自同构在双覆盖两层上的同步作用以及全局层交换生成预期自同构子群。若双覆盖存在此子群之外的自同构，则称原图不稳定；若原图的自同构群平凡，则称其为非对称图。
+
+对非空连通图，其典范双覆盖连通当且仅当原图非二分。事实上，原图中长度为 $r$ 的游走从 $(x,i)$ 提升后到达 $(y,i+r\bmod 2)$。奇长度闭游走可改变游走长度的奇偶性；连通非二分图中任意顶点均可作为某个奇长度闭游走的起点。若原图为二分图，其二染色确定双覆盖的两个连通分支，各分支均与原图同构。因此，具有同构双覆盖的连通非同构图的双覆盖必连通，否则其连通分支同构会导致原图同构。同样，若连通非对称图的双覆盖不连通，由于两个分支均为刚性图，双覆盖只有恒等与分支交换两种自同构，故原图稳定。即使允许空图，它也不能满足上述非同构或不稳定假设。
+
+邻接关系 $A,B$ 之间的 TF 同构为满足下式的双射对 $(f,g)$：
+\[
+ A(x,y)\iff B(f(x),g(y)).
+\]
+连通二分图的二分划分在交换两部分的意义下唯一。因此，两个连通典范双覆盖的同构经过必要的层交换后，可限制到各层，得到一对 TF 同构。TF 自同构在逐分量复合下构成群。由邻接关系的对称性，若 $(f,g)$ 是 TF 自同构，则 $(g,f)$ 也是 TF 自同构。
+
+若置换 $s$ 满足
+\begin{equation}\label{eq:twist}
+ A(sx,s^{-1}y)\iff A(x,y),
+\end{equation}
+则称其满足扭曲等变关系。特别地，对任意整数 $t$，有 $A(s^t x,y)\iff A(x,s^t y)$。该关系是逆置换对 TF 自同构的另一种写法。
+
+\begin{lemma}[轨道坐标]\label{lem:coordinates}
+设 $s$ 满足式\eqref{eq:twist}，$O_i,O_j$ 为其两个轨道，大小分别为 $L_i,L_j$，代表元分别为 $v_i,v_j$。以 $s^xv_i$ 和 $s^yv_j$ 标记轨道顶点，则轨道间邻接关系仅取决于 $x+y$ 在模 $\gcd(L_i,L_j)$ 意义下的剩余类。
+\end{lemma}
+\begin{proof}
+式\eqref{eq:twist}表明在平移 $(x,y)\mapsto(x+1,y-1)$ 下邻接关系不变。设 $d=\gcd(L_i,L_j)$。两组标号 $(x,y)$ 与 $(x',y')$ 可由此平移互相到达，当且仅当存在整数 $t$ 满足 $t\equiv x'-x\pmod{L_i}$ 和 $t\equiv y-y'\pmod{L_j}$。由中国剩余定理，此方程组可解当且仅当两组标号之和模 $d$ 相等。当 $O_i=O_j$ 时，选取同一代表元，论证仍然成立。
+\end{proof}
+
+\section{反射环提升引理}
+\begin{lemma}[反射提升]\label{lem:lift}
+设 $k\geq3$ 为奇数，$O_0,\ldots,O_{k-1}$ 为两两不交的顶点块，各以 $\Z/L_i\Z$ 标号。设 $L_0=L\geq2$ 且 $L\mid L_i$ 对所有 $i$ 成立。下标按模 $k$ 理解。假设相邻顶点块中凡满足
+\begin{equation}\label{eq:congruence}
+ x+y\equiv c_i\pmod{\gcd(L_i,L_{i+1})}
+\end{equation}
+的顶点对均为图中的边。令 $C=\sum_{i=0}^{k-1}(-1)^i c_i\pmod L$，并以 $f$ 表示同余方程 $2x=C$ 在 $\Z/L\Z$ 中的解数。则图中存在 $f$ 个 $C_k$ 和 $(L-f)/2$ 个 $C_{2k}$ 组成的顶点不相交环打包。
+\end{lemma}
+\begin{proof}
+从 $O_0$ 中标号为 $x$ 的顶点出发，依次在后续顶点块中选取满足式\eqref{eq:congruence}的后继顶点。由于相邻块大小的最大公因数整除后继块大小，每次均存在这样的标号。对每一步和每个当前顶点固定一个后继，使提升过程确定化。最后返回 $O_0$ 时，由于 $\gcd(L_{k-1},L_0)=L$，返回标号唯一确定。
+
+所有顶点块的标号均可在模 $L$ 意义下取剩余类。每一步在剩余类上的作用为双射 $z\mapsto c_i-z$。复合 $k$ 步得到返回映射
+\begin{equation}\label{eq:return}
+ R(x)=C-x\pmod L,\qquad R^2=\mathrm{id}.
+\end{equation}
+由于 $k$ 为奇数，常数 $C$ 的交替符号与引理定义一致。若 $x$ 是不动点，则从该顶点出发经过每个顶点块一次后恰好返回自身，因顶点块互不相交而构成简单 $k$ 环。若 $\{x,R(x)\}$ 是二元轨道，则将从这两个标号出发的两次遍历首尾相接。每个顶点块中的两次访问对应不同的模 $L$ 剩余类，因为它们是同一组双射复合对两个不同初值的像。故所得闭游走构成简单 $2k$ 环。
+
+对 $R$ 的不同轨道，其起始剩余类全部不同；在任一块内，经相同双射复合后仍然不同，而不同块中的顶点不可能相同。因此，可同时选取对应于 $R$ 的全部轨道的提升环，它们两两顶点不相交。不动点个数恰为 $2x=C$ 的解数，其余轨道大小均为二，从而得到所述打包。
+\end{proof}
+
+\begin{corollary}[奇偶性与奇模数]\label{cor:parity}
+若 $L$ 为偶数，则当 $C$ 为偶数时反射有两个不动点，当 $C$ 为奇数时无不动点。若将所有 $c_i$ 替换为 $c_i-1$，返回常数变为 $C-1$，两套边标号系统具有相反的奇偶情形。若 $L$ 为奇数，则恰有一个不动点与 $(L-1)/2$ 个二元轨道。
+\end{corollary}
+\begin{proof}
+不动点方程为 $2x=C\pmod L$。偶模数下倍乘二的群同态之核大小为二，像为偶剩余类；奇模数下倍乘二为双射。最后，由于 $k$ 为奇数，$k$ 项交替的 $1$ 之和为 $1$。
+\end{proof}
+
+图\ref{fig:even} 给出了偶模数反射提升的完整局部构造。例如，当 $L=4$ 时，$C=0$ 对应的反射轨道为 $\{0\},\{2\},\{1,3\}$，而 $C=3$ 时轨道为 $\{0,3\},\{1,2\}$。同一商图奇环在第一套系统中产生两个短环，在第二套系统中产生长环。这里的不交性来自剩余类的双射传递，无须假设所选的提升边是图中的全部边。
+
+\begin{figure}[!htbp]
+\centering
+\input{figures/even-lift.tex}
+\caption{偶模数情形的局部提升示例（$k=3,L=4$）。$i_x$ 表示块 $O_i$ 中标号为 $x$ 的顶点。左图取所有边常数 $c_i=0$，得到两个三环及一个六环；右图取 $c_i-1\equiv3\pmod4$，得到两个六环。每个环下方列出起始块中的反射轨道。这里只展示所选的提升边，并非满足定理全部假设的连通图实例。}\label{fig:even}
+\end{figure}
+
+\section{定理\ref{thm:first}的证明}
+\begin{proof}
+由预备知识中的双覆盖性质，可取得从 $G$ 到 $H$ 的 TF 同构 $(f,g)$。利用 $f$ 将 $H$ 的邻接关系搬运到 $V(G)$ 上。记 $G$ 的邻接关系为 $A$，搬运后的邻接关系为 $B$，令 $s=g^{-1}f$，则
+\begin{equation}\label{eq:column}
+ B(x,y)\iff A(x,sy).
+\end{equation}
+由对称性，$A(x,sy)\iff A(y,sx)\iff A(sx,y)$，故 $s$ 满足扭曲等变关系。$A,B$ 均为无自环的对称关系，且两者非同构。
+
+\emph{二幂阶归约。} 将 $s$ 的阶写为 $\operatorname{ord}(s)=2^a q$，其中 $q=2m+1$ 为奇数。令 $r=s^m$，以 $r$ 重新标记 $B$，定义 $B'(x,y)=B(rx,ry)$。利用扭曲等变关系得
+\[
+ B'(x,y)\iff A(rx,sry)\iff A(x,s^{2m+1}y)=A(x,s^qy).
+\]
+置换 $t=s^q$ 仍满足式\eqref{eq:twist}，且 $t^{2^a}=1$。新图与 $B$ 同构，仍与 $A$ 非同构。以下将 $t$ 重新记为 $s$，将 $B'$ 重新记为 $B$。此时每个置换轨道的大小均为二的幂，故每个非平凡轨道的大小为偶数。
+
+\emph{轨道独立性。} 由引理\ref{lem:coordinates}，同一轨道内部的邻接关系仅取决于标号和模轨道大小的剩余类。轨道大小为偶数时，每个偶数和的剩余类含有某组 $(x,x)$，每个奇数和的剩余类含有某组 $(x,x+1)$。这两类顶点对在 $A$ 中均无边：前者由 $A$ 无自环得到，后者由式\eqref{eq:column}及 $B$ 无自环得到。因此该轨道在 $A$ 中为独立集。单点轨道显然也是独立集。由式\eqref{eq:column}进一步得到 $B$ 的轨道独立性。
+
+\emph{非平凡轨道商图。} 以 $s$ 的非单点轨道为顶点构造简单图 $Q$；若两轨道之间存在 $A$ 中的边，则在 $Q$ 中连边。反设 $Q$ 为二分图，取二染色 $\varepsilon:V(Q)\to\{0,1\}$。在轨道 $O$ 中统一平移标号 $\varepsilon(O)$，单点轨道保持不变，得到置换 $F$。相邻非平凡轨道的平移量之和为 $1$，由引理\ref{lem:coordinates}有 $A(Fx,Fy)\iff A(x,sy)$。不相邻的不同非平凡轨道间两侧均无边；含单点轨道时最大公因数为 $1$，平移不会影响邻接关系；同一轨道内部由独立性知两侧均无边。故 $F$ 是从 $B$ 到 $A$ 的同构，与假设矛盾。
+
+因此有限图 $Q$ 非二分，含有长度为奇数 $k\geq3$ 的简单环（反之，无奇环图可在各连通分支中按游走长度奇偶性进行二染色）。记该环上的轨道为 $O_0,\ldots,O_{k-1}$，循环调整顺序使 $L_0=L$ 为最小大小。由于所有大小都是二的幂，$L$ 为偶数且整除所有 $L_i$。
+
+\emph{环提升。} 对每一条商图边选取一条 $A$ 中实际存在的边，其两端标号之和记为整数 $c_i$。由引理\ref{lem:coordinates}可知，引理\ref{lem:lift}的边条件成立。由式\eqref{eq:column}，$B$ 中对应的和剩余类为 $c_i-1$。两套返回反射的常数分别为 $C$ 与 $C-1$。推论\ref{cor:parity}表明其中一个有两个不动点，另一个无不动点。引理\ref{lem:lift}给出一个图中的两个顶点不相交的 $k$ 环及另一个图中的 $2k$ 环（后者有 $L/2\geq1$ 个二元轨道）。将这些环通过之前的同构搬运回原图，即得结论。
+\end{proof}
+
+\section{定理\ref{thm:second}的证明}
+\begin{proof}
+由 $G$ 非对称且不稳定及预备知识知，其典范双覆盖必连通。取一个非预期自同构，必要时与全局层交换复合，得到保持两层的非恒等自同构。限制到两层，得到 $G$ 的 TF 自同构 $(\alpha,\beta)$，且 $\alpha\ne\beta$；否则两者相同将给出普通自同构，而由非对称性该自同构只能为恒等。
+
+交换两个分量也得到 TF 自同构。将原置换对与交换后的置换对之逆复合，得 $(\gamma,\gamma^{-1})$，其中 $\gamma=\alpha\beta^{-1}\ne1$。若 $\gamma$ 的阶为偶数 $2t$，则上述置换对的 $t$ 次幂为非恒等对角置换对，产生非平凡普通自同构，矛盾。故 $\gamma$ 的阶 $d>1$ 为奇数。任取 $d$ 的素因子 $p$，令 $s=\gamma^{d/p}$，则 $s$ 的阶为 $p$，且满足式\eqref{eq:twist}。
+
+$s$ 的各轨道大小为 $1$ 或 $p$。由于 $2$ 在模 $p$ 意义下可逆，每个大小为 $p$ 的轨道中的任一和剩余类均含有一组对角标号。因此由引理\ref{lem:coordinates}及无自环条件可知这些轨道是独立集。
+
+以大小为 $p$ 的轨道为顶点构造商图 $Q$，两轨道间存在实际边时连边。若 $Q$ 为二分图，则将一类轨道中的全部标号平移 $+1$，另一类平移 $-1$，单点轨道固定。相邻非平凡轨道的标号和不变；不相邻非平凡轨道间无边；同一轨道内无边；含单点轨道时最大公因数为 $1$。根据引理\ref{lem:coordinates}，此置换保持邻接关系。由于 $s$ 存在非平凡轨道且 $p\geq3$，所得普通自同构非恒等，违反非对称性。
+
+故 $Q$ 含有简单奇环，设其长度为 $k\geq3$。对每对相邻轨道选择一条实际边，应用引理\ref{lem:lift}，其中所有 $L_i=p$。由推论\ref{cor:parity}，返回反射具有唯一不动点和 $(p-1)/2$ 个二元轨道，于是得到定理所述顶点不相交的环打包。该打包占据 $pk$ 个顶点；由于 $(p-1)/2\geq1$，推论\ref{cor:second}随之成立。
+\end{proof}
+
+图\ref{fig:odd} 进一步以 $p=5$ 说明唯一不动点及二元轨道所产生的环打包。
+
+\begin{figure}[!htbp]
+\centering
+\input{figures/odd-lift.tex}
+\caption{奇素数模数的局部提升示例（$k=3,p=5$）。反射 $R(x)=-x\pmod5$ 的一个不动点和两个二元轨道分别产生一个三环和两个六环，十五个顶点互不重复。图中仅示所选提升边，不宣称该子图自身是连通不稳定非对称图。}\label{fig:odd}
+\end{figure}
+
+\section{Lean 形式化验证与可复现性}
+配套压缩包保留了用户在 Lean 4.36.0 与 Mathlib 4.36.0 本地编译后提供的六个源码模块。形式化采用邻接关系直接表示图。在命名空间 \texttt{MizziCore} 中，\texttt{Cycle} 定义了指定长度内顶点互异、相邻顶点有边且首尾相连的序列；\texttt{Separate} 对两个环上的所有顶点对要求不相等。\texttt{Simple}、\texttt{Connected}、\texttt{Iso} 与 \texttt{CDC} 分别编码对应的图论概念。\texttt{UnstableAsymmetric} 要求原图非对称，并存在既非恒等也非全局层交换的双覆盖自同构。
+
+\texttt{Original1} 以 \texttt{Fin n} 表示两个同阶的有限顶点集，这并不遗漏情形，因为有限双覆盖同构蕴含原图顶点数相等。环打包定理直接在具有有限枚举的类型上陈述。数学命题与形式化端点的对应关系如下。
+
+\begin{center}\small
+\begin{tabular}{@{}p{.34\linewidth}p{.60\linewidth}@{}}
+\toprule
+数学结论 & Lean 声明（命名空间 \texttt{MizziCore}）\\ \midrule
+定理\ref{thm:first} & \texttt{original1\_final} : \texttt{Original1}\\
+定理\ref{thm:second} & \texttt{full\_packing\_final}\\
+推论\ref{cor:second} & \texttt{strengthened2\_final} : \texttt{Strengthened2}\\
+第二个原始猜想 & \texttt{original2\_final} : \texttt{Original2}\\ \bottomrule
+\end{tabular}
+\end{center}
+用户提供的终端记录显示，82 个指定声明的公理审计均通过，其依赖仅包含标准公理 \texttt{propext}、\texttt{Classical.choice} 与 \texttt{Quot.sound} 的子集。特别地，所有端点的记录均无 \texttt{sorryAx} 依赖。归档源码含有对应的 82 条审计指令。上述结果来自所提供的本地编译记录。配套脚本用于核对源码哈希、按依赖顺序编译并检查审计输出。引理\ref{lem:lift}在正文中以一般数学形式表述；Lean 实现分别验证了端点所需的偶模数和奇模数结论，并不声称存在一个与该一般引理逐字对应的独立声明。
+
+\section*{AI 辅助说明}
+本研究在数学探索、证明草拟、Lean 实现与调试、文稿整理过程中使用了 AI 辅助。本地 Lean 运行由研究者完成。
+
+\begin{thebibliography}{9}
+\bibitem{Mizzi} R. Mizzi, \emph{Lifting and Folding: A Framework for Unstable Graphs and TF-Cousins}, arXiv:2603.27559v4, 16 November 2026. \url{https://arxiv.org/abs/2603.27559v4}.
+\bibitem{LMS} J. Lauri, R. Mizzi and R. Scapellato, The construction of a smallest unstable asymmetric graph and a family of unstable asymmetric graphs with an arbitrarily high index of instability, \emph{Discrete Applied Mathematics} \textbf{266} (2019), 85--91. \url{https://doi.org/10.1016/j.dam.2018.10.026}.
+\bibitem{Bychawski} B. Bychawski, \emph{Constructions of graphs with any possible two-fold automorphism and automorphism groups}, arXiv:2406.06267v1 (2024). \url{https://arxiv.org/abs/2406.06267v1}.
+\bibitem{Srivastava} P. R. Srivastava, \emph{A Ten-Vertex Counterexample to a Conjecture on Unstable Graphs}, arXiv:2608.15281v1 (2026). \url{https://arxiv.org/abs/2608.15281v1}.
+\end{thebibliography}
+\end{document}

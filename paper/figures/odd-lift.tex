@@ -1,0 +1,25 @@
+\begin{tikzpicture}[x=1cm,y=1cm]
+\tikzset{vtx/.style={circle,draw=black!70,fill=white,inner sep=0pt,minimum size=5.4mm,font=\small},edge/.style={line width=.7pt,draw=black!75},shortedge/.style={line width=.9pt,draw=teal!65!black},longedge/.style={line width=.9pt,draw=blue!55!black},block/.style={circle,draw=black!75,fill=black!4,minimum size=8mm,inner sep=1pt,font=\small}}
+\node[font=\small] at (5.5,1.8) {$k=3,\quad p=5,\quad c_i=0,\quad R(x)=-x\pmod5$};
+\node[vtx,draw=teal!65!black] (a0) at (1.200,0.830) {$ 0_{0} $};
+\node[vtx,draw=teal!65!black] (a1) at (1.919,-0.415) {$ 1_{0} $};
+\node[vtx,draw=teal!65!black] (a2) at (0.481,-0.415) {$ 2_{0} $};
+\draw[shortedge] (a0)--(a1)--(a2)--cycle;
+\node[vtx,draw=blue!55!black] (b0) at (4.600,1.050) {$ 0_{1} $};
+\node[vtx,draw=blue!55!black] (b1) at (5.509,0.525) {$ 1_{4} $};
+\node[vtx,draw=blue!55!black] (b2) at (5.509,-0.525) {$ 2_{1} $};
+\node[vtx,draw=blue!55!black] (b3) at (4.600,-1.050) {$ 0_{4} $};
+\node[vtx,draw=blue!55!black] (b4) at (3.691,-0.525) {$ 1_{1} $};
+\node[vtx,draw=blue!55!black] (b5) at (3.691,0.525) {$ 2_{4} $};
+\draw[longedge] (b0)--(b1)--(b2)--(b3)--(b4)--(b5)--cycle;
+\node[vtx,draw=blue!55!black] (c0) at (8.200,1.050) {$ 0_{2} $};
+\node[vtx,draw=blue!55!black] (c1) at (9.109,0.525) {$ 1_{3} $};
+\node[vtx,draw=blue!55!black] (c2) at (9.109,-0.525) {$ 2_{2} $};
+\node[vtx,draw=blue!55!black] (c3) at (8.200,-1.050) {$ 0_{3} $};
+\node[vtx,draw=blue!55!black] (c4) at (7.291,-0.525) {$ 1_{2} $};
+\node[vtx,draw=blue!55!black] (c5) at (7.291,0.525) {$ 2_{3} $};
+\draw[longedge] (c0)--(c1)--(c2)--(c3)--(c4)--(c5)--cycle;
+\node[font=\small] at (1.2,-1.68) {$\{0\}\;\longmapsto\;C_3$};
+\node[font=\small] at (4.6,-1.68) {$\{1,4\}\;\longmapsto\;C_6$};
+\node[font=\small] at (8.2,-1.68) {$\{2,3\}\;\longmapsto\;C_6$};
+\end{tikzpicture}

@@ -1,0 +1,185 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=27mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,microtype}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\CDC}{\operatorname{CDC}}
+\newcommand{\Aut}{\operatorname{Aut}}
+\newcommand{\Z}{\mathbb Z}
+\title{Cycle Packings in TF-Cousins and Unstable Asymmetric Graphs: Proofs of Mizzi's Conjectures}
+\author{}
+\date{27 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We give a common proof mechanism for two cycle-existence conjectures of Mizzi concerning canonical double covers. For finite connected non-isomorphic simple graphs with isomorphic canonical double covers, one graph contains two vertex-disjoint cycles of some odd length $k$, while the other contains a cycle of length $2k$. For a finite connected unstable asymmetric graph, we obtain a stronger conclusion: for some odd prime $p$ and odd $k\geq3$, the graph contains a pairwise vertex-disjoint packing of one $k$-cycle and $(p-1)/2$ cycles of length $2k$. The method uses the quotient by moved permutation orbits and an elementary reflection return map on a cyclic label set. Companion Lean 4 sources formalize the two conclusions and the packing strengthening; the accompanying sources record the local compilation and axiom-audit results.
+\end{abstract}
+\noindent\textbf{Keywords:} canonical double cover; two-fold isomorphism; asymmetric graph; cycle packing; permutation orbit.\\
+\textbf{MSC 2020:} 05C25, 05C38, 05C60.
+
+\section{Introduction}
+A graph and its canonical double cover need not have the same symmetry structure. Two non-isomorphic graphs may even share a canonical double cover. The theory of two-fold (TF) isomorphisms provides a natural algebraic description of these phenomena; see \cite{Mizzi,LMS,Bychawski}. In Section 7 of version 4 of \cite{Mizzi}, Mizzi formulates two conjectures concerning the simultaneous occurrence of odd cycles and cycles of twice their length. The first is supported there by an enumeration of connected graphs through order nine. The second concerns asymmetric graphs; this restriction is essential, as illustrated by counterexamples to the earlier formulation, including \cite{Srivastava}.
+
+All graphs in this paper are finite, undirected and simple. Cycles are subgraphs, not necessarily induced. A packing consists of pairwise vertex-disjoint subgraphs.
+
+\begin{theorem}\label{thm:first}
+Let $G,H$ be connected non-isomorphic graphs such that $\CDC(G)\cong\CDC(H)$. There exists an odd integer $k\geq3$ such that one of $G,H$ contains two vertex-disjoint copies of $C_k$ and the other contains a copy of $C_{2k}$.
+\end{theorem}
+\begin{theorem}\label{thm:second}
+Let $G$ be connected, asymmetric and unstable. There exist an odd prime $p$ and an odd integer $k\geq3$ such that $G$ contains the disjoint union
+\[
+ C_k\ \sqcup\ \bigsqcup_{j=1}^{(p-1)/2} C_{2k}
+\]
+as a subgraph.
+\end{theorem}
+\begin{corollary}\label{cor:second}
+Every connected unstable asymmetric graph contains vertex-disjoint cycles of lengths $k$ and $2k$ for some odd $k\geq3$.
+\end{corollary}
+Theorem~\ref{thm:first} addresses the first conjecture in \cite{Mizzi}, and Corollary~\ref{cor:second} strengthens the second by requiring disjointness. Theorem~\ref{thm:second} gives a quantitative packing. Neither theorem assumes vertex determination. The TF-automorphism reductions below are related to earlier work, notably the odd-order structure and independent-orbit result in \cite[Theorem 6.2]{Bychawski} and the adjacency-matrix viewpoint in \cite[Section 7]{Bychawski}. The contribution developed here is the passage from a non-bipartite moved-orbit quotient to cycle packings by reflection.
+
+\section{Preliminaries}
+Write $A(x,y)$ for the adjacency relation of a graph on a set $V$. Its canonical double cover has vertex set $V\times\{0,1\}$, with adjacency given by
+\[
+ (x,i)\sim(y,j)\quad\Longleftrightarrow\quad i\ne j\ \text{ and }\ A(x,y).
+\]
+For example, the cover of a triangle is a hexagon, as illustrated in Figure~\ref{fig:cdc}.
+
+\begin{figure}[!htbp]
+\centering
+\input{figures/cdc.tex}
+\caption{The canonical double cover of a triangle. Subscripts $0,1$ identify the two layers, and every cover edge joins distinct layers.}\label{fig:cdc}
+\end{figure}
+
+The expected cover automorphisms are induced by ordinary automorphisms acting on both layers and by the simultaneous layer swap. A graph is unstable if there is a cover automorphism outside this subgroup, and asymmetric if its ordinary automorphism group is trivial.
+
+For a connected nonempty graph, the cover is connected precisely when the graph is non-bipartite. Indeed, a walk of length $r$ lifts from $(x,i)$ to $(y,i+r\bmod2)$. An odd closed walk allows the parity of a walk to be changed; in a connected non-bipartite graph such a closed walk can be based at any vertex. If the graph is bipartite, its two-colouring determines two connected cover components, each isomorphic to the original graph. Consequently, connected non-isomorphic graphs with isomorphic covers have connected covers (the disconnected case would identify their components). Similarly, an asymmetric connected graph with disconnected cover is stable: both copies are rigid and only their interchange is possible. Empty graphs, if admitted by convention, cannot satisfy the non-isomorphism or instability hypotheses.
+
+A TF-isomorphism between adjacency relations $A,B$ is a pair of bijections $(f,g)$ satisfying
+\[
+ A(x,y)\iff B(f(x),g(y)).
+\]
+An isomorphism between connected canonical double covers yields such a pair, after a layer swap if necessary, because a connected bipartite graph has a unique bipartition up to interchange. TF-automorphisms form a group under componentwise composition, and symmetry of adjacency implies that $(g,f)$ is a TF-automorphism whenever $(f,g)$ is.
+
+Call a permutation $s$ of $V$ twisted for $A$ when
+\begin{equation}\label{eq:twist}
+ A(sx,s^{-1}y)\iff A(x,y).
+\end{equation}
+In particular $A(s^t x,y)\iff A(x,s^t y)$ for every integer $t$. This is a convenient expression of the inverse-pair TF relation.
+
+\begin{lemma}[Orbit coordinates]\label{lem:coordinates}
+Suppose $s$ is twisted for $A$. Let $O_i,O_j$ be two of its orbits, of sizes $L_i,L_j$, with representatives $v_i,v_j$. Label their vertices by $s^xv_i$ and $s^yv_j$. Adjacency between these orbits depends only on $x+y$ modulo $\gcd(L_i,L_j)$.
+\end{lemma}
+\begin{proof}
+Equation \eqref{eq:twist} identifies label pairs under the translation $(x,y)\mapsto(x+1,y-1)$. Two pairs lie in the same translation orbit exactly when their sums agree modulo $d=\gcd(L_i,L_j)$: to move $(x,y)$ to $(x',y')$ one needs $t\equiv x'-x\pmod{L_i}$ and $t\equiv y-y'\pmod{L_j}$, whose compatibility is precisely that condition. The Chinese remainder theorem gives such a $t$. The argument also applies when $O_i=O_j$, using the same representative.
+\end{proof}
+
+\section{The reflection packing lemma}
+\begin{lemma}[Reflection lift]\label{lem:lift}
+Let $k\geq3$ be odd. Suppose distinct disjoint vertex blocks $O_0,\ldots,O_{k-1}$ are labelled by $\Z/L_i\Z$, where $L_0=L\geq2$ divides every $L_i$. Use cyclic subscripts. Suppose that for each $i$ all pairs of consecutive-block vertices whose labels satisfy
+\begin{equation}\label{eq:congruence}
+ x+y\equiv c_i\pmod{\gcd(L_i,L_{i+1})}
+\end{equation}
+are edges of a graph. Put $C=\sum_{i=0}^{k-1}(-1)^i c_i\pmod L$ and let $f$ be the number of solutions of $2x=C$ in $\Z/L\Z$. The graph contains a vertex-disjoint packing of $f$ copies of $C_k$ and $(L-f)/2$ copies of $C_{2k}$.
+\end{lemma}
+\begin{proof}
+Begin with a label $x$ in $O_0$. For each intermediate block choose a successor with label satisfying \eqref{eq:congruence}; such a label exists since the relevant gcd divides the size of the successor block. Fix one choice for every possible current vertex and step, so the traversal is deterministic. The final successor in $O_0$ is unique, since the final gcd is $L$.
+
+Reduction of labels modulo $L$ is well-defined in every block. Each step acts on residues by the bijection $z\mapsto c_i-z$. Composing the $k$ steps gives the return permutation
+\begin{equation}\label{eq:return}
+ R(x)=C-x\pmod L,\qquad R^2=\mathrm{id}.
+\end{equation}
+Here the alternating signs have the indicated order because $k$ is odd. A fixed point yields a closed traversal visiting each of the $k$ distinct blocks once, hence a simple $k$-cycle. For a two-element orbit $\{x,R(x)\}$, make one traversal from each starting label and concatenate them. In any given block the two visits have distinct residues, since both are images of distinct starting residues under the same composition of bijections. The resulting closed walk is therefore a simple $2k$-cycle.
+
+For different orbits of $R$, all starting residues are distinct. In each block they remain distinct under the same bijections, and vertices in different blocks cannot coincide. Taking the cycle corresponding to each orbit of $R$ gives a vertex-disjoint packing. The fixed points are exactly the solutions of $2x=C$, and all other orbits have size two.
+\end{proof}
+
+\begin{corollary}[Parity and odd modulus]\label{cor:parity}
+If $L$ is even, the reflection has two fixed points for even $C$ and none for odd $C$. Replacing every $c_i$ by $c_i-1$ changes the return constant to $C-1$, so the two systems have opposite fixed-point parity cases. If $L$ is odd, there is exactly one fixed point and $(L-1)/2$ two-element orbits.
+\end{corollary}
+\begin{proof}
+The fixed-point equation is $2x=C$ modulo $L$. For even $L$, the doubling homomorphism has kernel of size two and image the even residues. For odd $L$ it is bijective. Finally, the alternating sum of $k$ ones is one for odd $k$.
+\end{proof}
+
+Figure~\ref{fig:even} illustrates the even-modulus lift. When $L=4$ the reflection with $C=0$ has orbits $\{0\},\{2\},\{1,3\}$, while the reflection with $C=3$ has orbits $\{0,3\},\{1,2\}$. The same odd block cycle thus yields two short cycles in the first system and long cycles in the second. The disjointness conclusion follows from the residue argument, not from any assumption that the lifted edges exhaust the graph.
+
+\begin{figure}[!htbp]
+\centering
+\input{figures/even-lift.tex}
+\caption{Local lifts for $k=3,L=4$. Here $i_x$ denotes label $x$ in block $O_i$. With $c_i=0$ the left system yields two triangles and a hexagon; shifting to $c_i-1\equiv3\pmod4$ yields two hexagons. The sets below the cycles are the reflection orbits in the initial block. Only selected lift edges are shown; these are not examples satisfying all hypotheses of the connected-graph theorem.}\label{fig:even}
+\end{figure}
+
+\section{Proof of Theorem~\ref{thm:first}}
+\begin{proof}
+The preliminary cover observations give a TF-isomorphism $(f,g)$ from $G$ to $H$. Transport the adjacency of $H$ by $f$ onto $V(G)$. Writing $A$ for $G$ and $B$ for this transported relation, set $s=g^{-1}f$. Then
+\begin{equation}\label{eq:column}
+ B(x,y)\iff A(x,sy).
+\end{equation}
+Symmetry gives $A(x,sy)\iff A(y,sx)\iff A(sx,y)$, and hence $s$ is twisted. Both relations are symmetric and loopless, and they are not isomorphic.
+
+\emph{Reduction to a power of two.} Write $\operatorname{ord}(s)=2^a q$, with $q=2m+1$ odd. Relabel $B$ by $r=s^m$, defining $B'(x,y)=B(rx,ry)$. The twisted relation gives
+\[
+ B'(x,y)\iff A(rx,sry)\iff A(x,s^{2m+1}y)=A(x,s^qy).
+\]
+The permutation $t=s^q$ is twisted and satisfies $t^{2^a}=1$. The new graph is isomorphic to $B$ and still non-isomorphic to $A$. Rename $t$ as $s$ and $B'$ as $B$. Every orbit now has size a power of two. In particular, every moved orbit has even size.
+
+\emph{Independence of the orbits.} By Lemma~\ref{lem:coordinates}, a within-orbit adjacency is determined by the label sum modulo the orbit size. For an even orbit size, each even sum class contains a pair $(x,x)$ and each odd sum class a pair $(x,x+1)$. These pairs are nonedges of $A$: the first by looplessness of $A$, the second by $B(x,x)=0$ in the coordinates of \eqref{eq:column}. Thus the entire orbit is independent in $A$. A singleton is independent as well. Equation \eqref{eq:column} then also gives independence in $B$.
+
+\emph{The moved-orbit quotient.} Form the simple graph $Q$ on the non-singleton $s$-orbits, with an edge if $A$ has an edge between the two orbits. Suppose $Q$ were bipartite and choose a colouring $\varepsilon:V(Q)\to\{0,1\}$. Shift all labels in orbit $O$ by $\varepsilon(O)$, and fix singleton orbits, obtaining a permutation $F$. For an adjacent pair of moved orbits the shifts sum to one, so Lemma~\ref{lem:coordinates} shows $A(Fx,Fy)\iff A(x,sy)$. For a nonadjacent pair both sides are false. For any pair involving a singleton the gcd is one and the label shifts cannot affect adjacency. Within a moved orbit both sides are false by independence. Thus $F$ is an isomorphism from $B$ to $A$, a contradiction.
+
+The finite non-bipartite graph $Q$ contains a simple odd cycle of length $k\geq3$ (equivalently, a graph with no odd cycle has a two-colouring by walk parity in each component). Denote its blocks by $O_0,\ldots,O_{k-1}$, rotating the indices so that $L_0=L$ is minimum. All sizes are powers of two, so $L$ is even and divides every $L_i$.
+
+\emph{Lifting the cycle.} For each quotient edge choose an actual edge of $A$ and let $c_i$ be the sum of its two labels, using any integer representative. By Lemma~\ref{lem:coordinates}, the edge condition of Lemma~\ref{lem:lift} holds. In $B$ the corresponding sum class is $c_i-1$, by \eqref{eq:column}. The two return reflections have constants $C$ and $C-1$. Corollary~\ref{cor:parity} gives two fixed points in one and none in the other. Lemma~\ref{lem:lift} therefore supplies two vertex-disjoint $k$-cycles in one graph and a $2k$-cycle in the other (the latter has $L/2\geq1$ two-element orbits). Transferring these cycles through the relabellings proves the theorem.
+\end{proof}
+
+\section{Proof of Theorem~\ref{thm:second}}
+\begin{proof}
+Since $G$ is asymmetric and unstable, its cover must be connected by the preliminary observations. An unexpected cover automorphism, composed with the layer swap when necessary, gives a nonidentity layer-preserving automorphism. It induces a TF-automorphism $(\alpha,\beta)$ of $G$ with $\alpha\ne\beta$, for a diagonal pair would induce an ordinary automorphism and hence be the identity.
+
+The swapped pair is also a TF-automorphism. Multiplying by its inverse gives $(\gamma,\gamma^{-1})$, where $\gamma=\alpha\beta^{-1}\ne1$. If $\gamma$ had even order $2t$, the $t$-th power of this pair would be a nonidentity diagonal pair, contradicting asymmetry. Its order $d>1$ is therefore odd. For any prime divisor $p$ of $d$, the permutation $s=\gamma^{d/p}$ has order $p$ and is twisted for $A$.
+
+Every $s$-orbit has size $1$ or $p$. In a $p$-orbit every sum class modulo $p$ contains a diagonal pair, because $2$ is invertible modulo $p$. Lemma~\ref{lem:coordinates} and looplessness imply that all such orbits are independent.
+
+Form the simple quotient $Q$ on the moved (size-$p$) orbits, with adjacency given by the presence of an edge of $A$. If $Q$ were bipartite, shift labels by $+1$ on one colour class and by $-1$ on the other, fixing singleton orbits. Between adjacent moved orbits the sums are unchanged; between nonadjacent moved orbits there are no edges; within each orbit there are no edges; and pairs involving a singleton have gcd one. By Lemma~\ref{lem:coordinates}, the resulting permutation preserves adjacency. It is nonidentity, since some moved orbit exists and $p\geq3$. This contradicts asymmetry.
+
+Hence $Q$ has a simple odd cycle of length $k\geq3$. Choose one actual edge for each successive pair of its orbit blocks and apply Lemma~\ref{lem:lift} with all $L_i=p$. By Corollary~\ref{cor:parity}, the return map has one fixed point and $(p-1)/2$ two-element orbits. The lemma gives the claimed packing. In particular, its cycles occupy $pk$ vertices, and since $(p-1)/2\geq1$, Corollary~\ref{cor:second} follows.
+\end{proof}
+
+Figure~\ref{fig:odd} illustrates the packing for the odd prime $p=5$.
+
+\begin{figure}[!htbp]
+\centering
+\input{figures/odd-lift.tex}
+\caption{Local lift for $k=3,p=5$. The unique fixed point and the two two-element orbits of $R(x)=-x\pmod5$ give one triangle and two hexagons with fifteen distinct vertices. Only selected lift edges are shown; the displayed subgraph is not claimed to be a connected unstable asymmetric graph.}\label{fig:odd}
+\end{figure}
+
+\section{Formal verification and reproducibility}
+The companion archive contains six Lean 4 source modules supplied after local compilation with Lean 4.36.0 and Mathlib 4.36.0. The development uses adjacency relations, not an assumed external graph oracle. In \texttt{MizziCore}, \texttt{Cycle} records a sequence of distinct vertices within its length, consecutive adjacencies and a closing edge; \texttt{Separate} quantifies over all pairs of vertices on the two cycles. \texttt{Simple}, \texttt{Connected}, \texttt{Iso}, and \texttt{CDC} encode the corresponding graph notions. \texttt{UnstableAsymmetric} explicitly requires an asymmetric base and a cover automorphism distinct from both identity and the layer swap.
+
+The finite same-order vertex sets in \texttt{Original1} are represented by \texttt{Fin n}; this loses no cases since isomorphic finite covers have equal orders, hence equal base orders. The packing theorem is stated directly on any type with a finite enumeration. The endpoint mapping is as follows.
+
+\begin{center}\small
+\begin{tabular}{@{}p{.35\linewidth}p{.59\linewidth}@{}}
+\toprule
+Mathematical result & Lean declaration (namespace \texttt{MizziCore})\\ \midrule
+Theorem~\ref{thm:first} & \texttt{original1\_final} : \texttt{Original1}\\
+Theorem~\ref{thm:second} & \texttt{full\_packing\_final}\\
+Corollary~\ref{cor:second} & \texttt{strengthened2\_final} : \texttt{Strengthened2}\\
+Second conjecture & \texttt{original2\_final} : \texttt{Original2}\\ \bottomrule
+\end{tabular}
+\end{center}
+The reported terminal output contains successful axiom audits for all 82 designated declarations, with dependencies contained in \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}. In particular, no endpoint audit reports \texttt{sorryAx}. The archived source contains the corresponding 82 audit commands. These results are from the supplied local compilation logs. A reproduction script checks the archived hashes, compiles modules in dependency order, and checks their audit outputs. The proof of Lemma~\ref{lem:lift} above is presented in a general mathematical form; the Lean development formalizes the even-modulus and odd-modulus consequences needed for the endpoints, rather than claiming a single theorem with exactly the lemma's wording.
+
+\section*{AI assistance}
+AI assistance was used in mathematical exploration, proof drafting, Lean implementation, debugging and manuscript preparation. The local Lean runs were conducted by the researcher.
+
+\begin{thebibliography}{9}
+\bibitem{Mizzi} R. Mizzi, \emph{Lifting and Folding: A Framework for Unstable Graphs and TF-Cousins}, arXiv:2603.27559v4, 16 November 2026. \url{https://arxiv.org/abs/2603.27559v4}.
+\bibitem{LMS} J. Lauri, R. Mizzi and R. Scapellato, The construction of a smallest unstable asymmetric graph and a family of unstable asymmetric graphs with an arbitrarily high index of instability, \emph{Discrete Applied Mathematics} \textbf{266} (2019), 85--91. \url{https://doi.org/10.1016/j.dam.2018.10.026}.
+\bibitem{Bychawski} B. Bychawski, \emph{Constructions of graphs with any possible two-fold automorphism and automorphism groups}, arXiv:2406.06267v1 (2024). \url{https://arxiv.org/abs/2406.06267v1}.
+\bibitem{Srivastava} P. R. Srivastava, \emph{A Ten-Vertex Counterexample to a Conjecture on Unstable Graphs}, arXiv:2608.15281v1 (2026). \url{https://arxiv.org/abs/2608.15281v1}.
+\end{thebibliography}
+\end{document}
