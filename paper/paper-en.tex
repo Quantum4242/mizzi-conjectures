@@ -39,7 +39,7 @@ as a subgraph.
 \begin{corollary}\label{cor:second}
 Every connected unstable asymmetric graph contains vertex-disjoint cycles of lengths $k$ and $2k$ for some odd $k\geq3$.
 \end{corollary}
-Theorem~\ref{thm:first} addresses the first conjecture in \cite{Mizzi}, and Corollary~\ref{cor:second} strengthens the second by requiring disjointness. Theorem~\ref{thm:second} gives a quantitative packing. Neither theorem assumes vertex determination. The TF-automorphism reductions below are related to earlier work, notably the odd-order structure and independent-orbit result in \cite[Theorem 6.2]{Bychawski} and the adjacency-matrix viewpoint in \cite[Section 7]{Bychawski}. The contribution developed here is the passage from a non-bipartite moved-orbit quotient to cycle packings by reflection.
+Theorem~\ref{thm:first} addresses the first conjecture in \cite{Mizzi}, and Corollary~\ref{cor:second} strengthens the second by requiring disjointness. Theorem~\ref{thm:second} gives a quantitative packing. Neither theorem assumes vertex determination. The TF-automorphism reductions below are related to earlier work, notably the odd-order structure and independent-orbit result in \cite[Theorem 6.2]{Bychawski} and the adjacency-matrix viewpoint in \cite[Section 7]{Bychawski}. The focus here is to force a non-bipartite moved-orbit quotient from the TF hypotheses and obtain the required packings. The cycle-lifting principle itself is classical in permutation voltage graphs \cite{GT1977,GT1987}.
 
 \section{Preliminaries}
 Write $A(x,y)$ for the adjacency relation of a graph on a set $V$. Its canonical double cover has vertex set $V\times\{0,1\}$, with adjacency given by
@@ -96,6 +96,8 @@ Here the alternating signs have the indicated order because $k$ is odd. A fixed 
 
 For different orbits of $R$, all starting residues are distinct. In each block they remain distinct under the same bijections, and vertices in different blocks cannot coincide. Taking the cycle corresponding to each orbit of $R$ gives a vertex-disjoint packing. The fixed points are exactly the solutions of $2x=C$, and all other orbits have size two.
 \end{proof}
+
+\paragraph{Relation to permutation voltage graphs.} When all $L_i=L$, the selected edges define an $L$-sheeted permutation voltage cover of the base cycle with edge permutations $x\mapsto c_i-x$. The classical cycle decomposition theorem \cite[Theorem 2.4.3]{GT1987} gives one lifted cycle of length $kj$ per $j$-cycle of the return permutation. When the block sizes differ, the construction above selects $L$ vertices in each block, one per residue modulo $L$, along traversals from all $L$ starting labels. The selected edges likewise form such a covering subgraph, though the original blocks need not form a covering. The argument supplies that subgraph and identifies its return map; it does not claim a new general cycle decomposition theorem.
 
 \begin{corollary}[Parity and odd modulus]\label{cor:parity}
 If $L$ is even, the reflection has two fixed points for even $C$ and none for odd $C$. Replacing every $c_i$ by $c_i-1$ changes the return constant to $C-1$, so the two systems have opposite fixed-point parity cases. If $L$ is odd, there is exactly one fixed point and $(L-1)/2$ two-element orbits.
@@ -171,7 +173,7 @@ Corollary~\ref{cor:second} & \texttt{strengthened2\_final} : \texttt{Strengthene
 Second conjecture & \texttt{original2\_final} : \texttt{Original2}\\ \bottomrule
 \end{tabular}
 \end{center}
-The reported terminal output contains successful axiom audits for all 82 designated declarations, with dependencies contained in \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}. In particular, no endpoint audit reports \texttt{sorryAx}. The archived source contains the corresponding 82 audit commands. These results are from the supplied local compilation logs. A reproduction script checks the archived hashes, compiles modules in dependency order, and checks their audit outputs. The proof of Lemma~\ref{lem:lift} above is presented in a general mathematical form; the Lean development formalizes the even-modulus and odd-modulus consequences needed for the endpoints, rather than claiming a single theorem with exactly the lemma's wording.
+The reported terminal output contains successful axiom audits for all 82 designated declarations, with dependencies contained in \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}. In particular, no endpoint audit reports \texttt{sorryAx}. The archived source contains the corresponding 82 audit commands. These results are from the supplied local compilation logs; excerpts for all 82 audits are archived, rather than independent build results. A reproduction script checks the archived hashes, compiles modules in dependency order, and checks their audit outputs. The proof of Lemma~\ref{lem:lift} above is presented in a general mathematical form; the Lean development formalizes the even-modulus and odd-modulus consequences needed for the endpoints, rather than claiming a single theorem with exactly the lemma's wording.
 
 \section*{AI assistance}
 AI assistance was used in mathematical exploration, proof drafting, Lean implementation, debugging and manuscript preparation. The local Lean runs were conducted by the researcher.
@@ -181,5 +183,7 @@ AI assistance was used in mathematical exploration, proof drafting, Lean impleme
 \bibitem{LMS} J. Lauri, R. Mizzi and R. Scapellato, The construction of a smallest unstable asymmetric graph and a family of unstable asymmetric graphs with an arbitrarily high index of instability, \emph{Discrete Applied Mathematics} \textbf{266} (2019), 85--91. \url{https://doi.org/10.1016/j.dam.2018.10.026}.
 \bibitem{Bychawski} B. Bychawski, \emph{Constructions of graphs with any possible two-fold automorphism and automorphism groups}, arXiv:2406.06267v1 (2024). \url{https://arxiv.org/abs/2406.06267v1}.
 \bibitem{Srivastava} P. R. Srivastava, \emph{A Ten-Vertex Counterexample to a Conjecture on Unstable Graphs}, arXiv:2608.15281v1 (2026). \url{https://arxiv.org/abs/2608.15281v1}.
+\bibitem{GT1977} J. L. Gross and T. W. Tucker, Generating all graph coverings by permutation voltage assignments, \emph{Discrete Mathematics} \textbf{18} (1977), 273--283.
+\bibitem{GT1987} J. L. Gross and T. W. Tucker, \emph{Topological Graph Theory}, John Wiley \& Sons, 1987, Theorem 2.4.3, pp. 83--84.
 \end{thebibliography}
 \end{document}

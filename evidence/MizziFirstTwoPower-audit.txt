@@ -1,0 +1,11 @@
+Verbatim axiom-output excerpt from the user-supplied successful local run on 2026-11-27.
+Not an independent run or a complete terminal transcript; warnings and shell prompts omitted.
+
+'MizziCore.first_two_power_reduction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MizziCore.first_orbitLength_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MizziCore.first_orbitLength_two_power' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MizziCore.first_label_mod_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MizziCore.first_label_mod_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MizziCore.first_local_label_surjective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MizziCore.first_label_common_mod' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MizziCore.first_cycle_representatives' depends on axioms: [propext, Classical.choice, Quot.sound]

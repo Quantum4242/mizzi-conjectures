@@ -1,0 +1,10 @@
+Verbatim axiom-output excerpt from the user-supplied successful local run on 2026-11-27.
+Not an independent run or a complete terminal transcript; warnings and shell prompts omitted.
+
+'MizziCore.first_iso_symm' depends on axioms: [Quot.sound]
+'MizziCore.first_iso_trans' depends on axioms: [Quot.sound]
+'MizziCore.first_disconnected_iso' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MizziCore.first_connected_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MizziCore.first_column_reduction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MizziCore.first_orbit_independent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MizziCore.first_actual_odd_cycle' depends on axioms: [propext, Classical.choice, Quot.sound]

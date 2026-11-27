@@ -1,0 +1,9 @@
+Verbatim axiom-output excerpt from the user-supplied successful local run on 2026-11-27.
+Not an independent run or a complete terminal transcript; warnings and shell prompts omitted.
+
+'MizziCore.first_reflection_mod' depends on axioms: [propext, Quot.sound]
+'MizziCore.first_minimal_representatives' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MizziCore.first_actual_blocks' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MizziCore.first_column_parity' depends on axioms: [propext, Quot.sound]
+'MizziCore.first_even_actual_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MizziCore.original1_final' depends on axioms: [propext, Classical.choice, Quot.sound]

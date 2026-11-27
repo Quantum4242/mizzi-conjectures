@@ -25,13 +25,39 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument('--mathlib', type=Path, help='Mathlib v4.36.0 checkout with cache')
     ap.add_argument('--hash-only', action='store_true', help='verify source bytes without Lean')
+    ap.add_argument('--evidence-only', action='store_true', help='check archived audit excerpts without Lean')
     args = ap.parse_args()
+    if args.hash_only and args.evidence_only:
+        ap.error('choose only one of --hash-only and --evidence-only')
     hashes = dict((p, h) for h, p in (l.split(None, 1) for l in (ROOT/'SHA256SUMS').read_text().splitlines()))
     for name in MODULES:
         rel = f'lean/{name}.lean'
         if digest(ROOT/rel) != hashes[rel]:
             raise SystemExit(f'Hash mismatch: {rel}')
     print('Six source hashes match.', flush=True)
+    if args.evidence_only:
+        actual = {}
+        for file in sorted((ROOT/'evidence').glob('*-audit.txt')):
+            for match in AUDIT.finditer(file.read_text(encoding='utf-8')):
+                decl, axioms = match.groups()
+                if decl in actual:
+                    raise SystemExit(f'Duplicate audit: {decl}')
+                deps = set(a.strip() for a in (axioms or '').split(',') if a.strip())
+                if not deps <= ALLOWED:
+                    raise SystemExit(f'Unexpected axioms: {decl}: {deps-ALLOWED}')
+                actual[decl] = deps
+        expected_all = set()
+        for name in MODULES:
+            expected = {'MizziCore.' + d for d in re.findall(r'^#print axioms\s+(\w+)', (ROOT/'lean'/f'{name}.lean').read_text(encoding='utf-8'), re.M)}
+            if expected & expected_all:
+                raise SystemExit('Duplicate expected declarations')
+            expected_all |= expected
+            count = len(expected & actual.keys())
+            print(f'{name}: {count}/{len(expected)} archived audits')
+        if set(actual) != expected_all or len(expected_all) != 82:
+            raise SystemExit(f'Evidence mismatch: missing {expected_all-set(actual)}, extra {set(actual)-expected_all}')
+        print('82/82 archived audit excerpts match; no new Lean compilation performed.')
+        return
     if args.hash_only:
         return
     if args.mathlib is None:

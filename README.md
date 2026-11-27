@@ -1,6 +1,6 @@
 # Cycle Packings in TF-Cousins and Unstable Asymmetric Graphs
 
-**Research release v0.4 — 27 November 2026.**
+**Research release v0.5 — 27 November 2026.**
 
 ## Results
 
@@ -20,6 +20,7 @@ These address Section 7 of [Mizzi, arXiv:2603.27559v4](https://arxiv.org/html/26
 - `SHA256SUMS`: SHA-256 for the six source files.
 - `verify.py`: cross-platform build/audit helper for a prepared Mathlib checkout.
 - `REVIEW.md`: scope, verification evidence and literature notes.
+- `evidence/`: all 82 audit-output excerpts from the reported local runs, with provenance.
 
 ## Formalization
 
@@ -34,6 +35,8 @@ These address Section 7 of [Mizzi, arXiv:2603.27559v4](https://arxiv.org/html/26
 | Total | 82 |
 
 Final declarations in namespace `MizziCore`: `original1_final`, `original2_final`, `strengthened2_final`, `full_packing_final`. The user supplied successful local compile/audit outputs for all six modules using Lean 4.36.0 and Mathlib 4.36.0. The sources were statically inspected and hashes checked during packaging. The packager did not run Lean independently. Old “partial”, “uncompiled” and “unproved” comments in archived source files describe earlier development stages, and have intentionally been preserved to keep the original bytes. They do not describe the later user-supplied successful runs.
+
+The archived audit excerpts cover all 82 declarations, including the four endpoints. They can be checked without Lean using `python verify.py --evidence-only`. This checks the archived text and source hashes, not a fresh proof compilation.
 
 ## Reproduce
 
@@ -66,6 +69,10 @@ python verify.py --mathlib E:\mathlib4-4.36.0
 ```
 
 The script checks the toolchain and source hashes, copies missing custom files to the Mathlib root (refuses to overwrite different source bytes), then invokes `lake env lean -o .lake/build/lib/lean/<module>.olean <module>.lean` in the dependency order listed above. It rebuilds custom `.olean` outputs and records logs under `verification-logs/`. It checks the exact audit-name sets and permits only `propext`, `Classical.choice`, and `Quot.sound`. It does not redownload Mathlib. The helper was tested in hash-only mode; the reported Lean results come from the local runs. To avoid Windows resource issues, the base module retains the minimal imports used in the successful local run rather than `import Mathlib`.
+
+## Relation to classical graph coverings
+
+The equal-fiber reflection lift is a special case of permutation voltage graphs (Gross and Tucker, 1977; *Topological Graph Theory*, 1987, Theorem 2.4.3). The unequal-block argument selects a common-size lifted cycle subgraph using the divisibility condition. The focus of this work is the TF-based argument forcing an odd cycle in the moved-orbit quotient and applying the resulting packing to the two conjectures.
 
 ## Build manuscripts
 

@@ -1,0 +1,13 @@
+Verbatim axiom-output excerpt from the user-supplied successful local run on 2026-11-27.
+Not an independent run or a complete terminal transcript; warnings and shell prompts omitted.
+
+'MizziCore.cdc2_lift' depends on axioms: [propext, Quot.sound]
+'MizziCore.cdc2_cross_connected' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MizziCore.cdc2_unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MizziCore.cdc2_component_adj' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MizziCore.cdc2_projection_fixed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MizziCore.cdc2_disconnected_stable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MizziCore.cdc2_connected_of_unstable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MizziCore.full_packing_final' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MizziCore.strengthened2_final' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MizziCore.original2_final' depends on axioms: [propext, Classical.choice, Quot.sound]

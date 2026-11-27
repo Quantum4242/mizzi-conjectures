@@ -42,7 +42,7 @@
 \begin{corollary}\label{cor:second}
 任意连通不稳定非对称图均含有顶点互不相交的长度为 $k$ 和 $2k$ 的环，其中 $k\geq3$ 为奇数。
 \end{corollary}
-定理\ref{thm:first}对应文献\cite{Mizzi}中的第一个猜想；推论\ref{cor:second}在第二个猜想的基础上增加了顶点不相交性，定理\ref{thm:second}进一步给出定量环打包结论。两个定理都无须额外假设图的不同顶点具有不同邻域（vertex-determining）。本文的 TF 自同构归约与既有研究相关，尤其是文献\cite[定理 6.2]{Bychawski}中的奇数阶群结构与独立轨道结论，以及该文献第 7 节的邻接矩阵表示。本文着重研究如何从非二分的非平凡轨道商图出发，通过反射提升得到环打包。
+定理\ref{thm:first}对应文献\cite{Mizzi}中的第一个猜想；推论\ref{cor:second}在第二个猜想的基础上增加了顶点不相交性，定理\ref{thm:second}进一步给出定量环打包结论。两个定理都无须额外假设图的不同顶点具有不同邻域（vertex-determining）。本文的 TF 自同构归约与既有研究相关，尤其是文献\cite[定理 6.2]{Bychawski}中的奇数阶群结构与独立轨道结论，以及该文献第 7 节的邻接矩阵表示。本文着重研究如何从 TF 对称性条件推出非平凡轨道商图非二分，并由此获得所需的环打包。环提升的一般原理属于经典置换电压图理论\cite{GT1977,GT1987}。
 
 \section{预备知识}
 设图的顶点集为 $V$，邻接关系记为 $A(x,y)$。其典范双覆盖的顶点集为 $V\times\{0,1\}$，邻接关系为
@@ -99,6 +99,8 @@
 
 对 $R$ 的不同轨道，其起始剩余类全部不同；在任一块内，经相同双射复合后仍然不同，而不同块中的顶点不可能相同。因此，可同时选取对应于 $R$ 的全部轨道的提升环，它们两两顶点不相交。不动点个数恰为 $2x=C$ 的解数，其余轨道大小均为二，从而得到所述打包。
 \end{proof}
+
+\paragraph{与置换电压图理论的关系。} 若所有 $L_i=L$，所选边构成基环的 $L$ 重置换电压覆盖，边置换为 $x\mapsto c_i-x$。经典环分解定理\cite[定理 2.4.3]{GT1987}说明，返回置换中每个长度为 $j$ 的置换环对应长度为 $kj$ 的提升环。若顶点块大小不同，上述构造从全部 $L$ 个初始标号出发，在每个块中选出 $L$ 个顶点，每个模 $L$ 剩余类恰有一个。所选边同样构成这样的覆盖子图，但原始顶点块不一定构成覆盖。本引理的作用是构造该子图并确定返回映射，不将一般环分解定理作为新的结论。
 
 \begin{corollary}[奇偶性与奇模数]\label{cor:parity}
 若 $L$ 为偶数，则当 $C$ 为偶数时反射有两个不动点，当 $C$ 为奇数时无不动点。若将所有 $c_i$ 替换为 $c_i-1$，返回常数变为 $C-1$，两套边标号系统具有相反的奇偶情形。若 $L$ 为奇数，则恰有一个不动点与 $(L-1)/2$ 个二元轨道。
@@ -174,7 +176,7 @@ $s$ 的各轨道大小为 $1$ 或 $p$。由于 $2$ 在模 $p$ 意义下可逆，
 第二个原始猜想 & \texttt{original2\_final} : \texttt{Original2}\\ \bottomrule
 \end{tabular}
 \end{center}
-用户提供的终端记录显示，82 个指定声明的公理审计均通过，其依赖仅包含标准公理 \texttt{propext}、\texttt{Classical.choice} 与 \texttt{Quot.sound} 的子集。特别地，所有端点的记录均无 \texttt{sorryAx} 依赖。归档源码含有对应的 82 条审计指令。上述结果来自所提供的本地编译记录。配套脚本用于核对源码哈希、按依赖顺序编译并检查审计输出。引理\ref{lem:lift}在正文中以一般数学形式表述；Lean 实现分别验证了端点所需的偶模数和奇模数结论，并不声称存在一个与该一般引理逐字对应的独立声明。
+用户提供的终端记录显示，82 个指定声明的公理审计均通过，其依赖仅包含标准公理 \texttt{propext}、\texttt{Classical.choice} 与 \texttt{Quot.sound} 的子集。特别地，所有端点的记录均无 \texttt{sorryAx} 依赖。归档源码含有对应的 82 条审计指令。上述结果来自所提供的本地编译记录；归档包含全部 82 项审计的输出摘录，并非独立环境的新编译结果。配套脚本用于核对源码哈希、按依赖顺序编译并检查审计输出。引理\ref{lem:lift}在正文中以一般数学形式表述；Lean 实现分别验证了端点所需的偶模数和奇模数结论，并不声称存在一个与该一般引理逐字对应的独立声明。
 
 \section*{AI 辅助说明}
 本研究在数学探索、证明草拟、Lean 实现与调试、文稿整理过程中使用了 AI 辅助。本地 Lean 运行由研究者完成。
@@ -184,5 +186,7 @@ $s$ 的各轨道大小为 $1$ 或 $p$。由于 $2$ 在模 $p$ 意义下可逆，
 \bibitem{LMS} J. Lauri, R. Mizzi and R. Scapellato, The construction of a smallest unstable asymmetric graph and a family of unstable asymmetric graphs with an arbitrarily high index of instability, \emph{Discrete Applied Mathematics} \textbf{266} (2019), 85--91. \url{https://doi.org/10.1016/j.dam.2018.10.026}.
 \bibitem{Bychawski} B. Bychawski, \emph{Constructions of graphs with any possible two-fold automorphism and automorphism groups}, arXiv:2406.06267v1 (2024). \url{https://arxiv.org/abs/2406.06267v1}.
 \bibitem{Srivastava} P. R. Srivastava, \emph{A Ten-Vertex Counterexample to a Conjecture on Unstable Graphs}, arXiv:2608.15281v1 (2026). \url{https://arxiv.org/abs/2608.15281v1}.
+\bibitem{GT1977} J. L. Gross and T. W. Tucker, Generating all graph coverings by permutation voltage assignments, \emph{Discrete Mathematics} \textbf{18} (1977), 273--283.
+\bibitem{GT1987} J. L. Gross and T. W. Tucker, \emph{Topological Graph Theory}, John Wiley \& Sons, 1987, Theorem 2.4.3, pp. 83--84.
 \end{thebibliography}
 \end{document}
