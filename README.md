@@ -1,5 +1,7 @@
 # Cycle Packings in TF-Cousins and Unstable Asymmetric Graphs
 
+**[alphaXiv AI Track — revised English manuscript](https://www.alphaxiv.org/abs/2612.mizzi-cycle-packing-conjectures)** (public research note; not peer reviewed). The original GitHub research release and formal verification records are retained; the alphaXiv manuscript includes subsequent editorial and disclosure updates.
+
 **Research release v0.5 — 27 November 2026.**
 
 ## Results
