@@ -56,6 +56,16 @@ jobs:
                   s = s[s.index('namespace MizziCore'):]
               s = re.sub(r'^import .*\n', '', s, flags=re.M)
               s = re.sub(r'^#print axioms .*\n', '', s, flags=re.M)
+              # Lean 4.33.1: Mathlib's bipartite characterization uses the older name.
+              if name == order[0]:
+                  old = 'SimpleGraph.isBipartite_iff_forall_walk_even_length.mpr hh'
+                  new = 'SimpleGraph.two_colorable_iff_forall_loop_even.mpr hh'
+                  assert s.count(old) == 1
+                  s = s.replace(old, new)
+                  old = '  have ho : w.length % 2 = 1 := by\n    obtain ⟨a, ha⟩ := hw\n    omega'
+                  new = '  have ho : w.length % 2 = 1 := by\n    obtain ⟨a, ha⟩ := Nat.not_even_iff_odd.mp hw\n    omega'
+                  assert s.count(old) == 1
+                  s = s.replace(old, new)
               s = s.replace('MizziCore', ns)
               modules.append('/- Source module: ' + name + ' -/\n' + s.strip())
           proof = ('import OMAStatements.S_arxiv_2603_27559\nimport Mathlib\n\n'
@@ -125,8 +135,14 @@ jobs:
           export OMA_FC="$RUNNER_TEMP/lts-fc"
           OUT="$GITHUB_WORKSPACE/lts-verdicts"
           cd "$RUNNER_TEMP/lts-fixture"
-          bash tools/check.sh statements/arxiv-2603.27559.lean "$OUT/statement-verdict.json" 2>&1 | tee "$OUT/statement.log"
-          bash tools/check.sh proofs/arxiv-2603.27559.lean "$OUT/proof-verdict.json" 2>&1 | tee "$OUT/proof.log"
+          check_one() {
+            local file="$1" tag="$2" rc=0
+            bash tools/check.sh "$file" "$OUT/$tag-verdict.json" 2>&1 | tee "$OUT/$tag.log" || rc=$?
+            if [ -f "$OUT/$tag-verdict.json" ]; then cat "$OUT/$tag-verdict.json"; fi
+            return "$rc"
+          }
+          check_one statements/arxiv-2603.27559.lean statement
+          check_one proofs/arxiv-2603.27559.lean proof
           python3 - "$OUT" <<'PY'
           import json, sys
           from pathlib import Path
