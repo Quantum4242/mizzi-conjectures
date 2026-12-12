@@ -1,0 +1,102 @@
+{
+  "scope": "ISOLATED CANDIDATE: not an official submission, merge, or certification",
+  "github_actions_run": "https://github.com/Quantum4242/mizzi-conjectures/actions/runs/48982984400",
+  "workflow_commit": "7dd6293dd56934de990e9381071cf195a15c846a",
+  "artifact_sha256": "9c22e3da7345ebfa44f99faf9801b0a3991137f4a737b3bee189a3bfbc9cb308",
+  "metadata": {
+    "official-commit.txt": "17a9624a96b1689a51a03f97ed761573d1aca6dc\n",
+    "formal-conjectures-commit.txt": "9097e2f90e66d2f6244209cb1c07f7120d17ec53\n",
+    "research-commit.txt": "b6ed0ad59cc97335fbff535932416bade5bb18b3\n",
+    "lean-toolchain.txt": "leanprover/lean4:v4.33.1\n",
+    "lean-version.txt": "Lean (version 4.33.1, x86_64-unknown-linux-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)\n",
+    "candidate-SHA256SUMS.txt": "4d7c3f2310df8822303dab3948fe06bda25d3284fb43f920d88d19fc3bb0bf6d  lts-verdicts/candidate-proof.lean\naec1762e433d5794002fbbc49344d2bcdc1ffbe30cdf3fdb57d4711e9873b27f  lts-verdicts/candidate-statement.lean\n",
+    "checker-SHA256SUMS.txt": "8ef391e77a1382cbb5089ff726b5632add236bfc97e76b48f471bd4329cffa98  /home/runner/work/_temp/lts-official/tools/check.sh\n23f6af062229b671f9b07324a51f086479a469b452c33e54f63edcd7c4509911  /home/runner/work/_temp/lts-official/tools/lint.py\n"
+  },
+  "unmodified_checker_verdicts": {
+    "statement-verdict.json": {
+      "file": "statements/arxiv-2603.27559.lean",
+      "type": "statement",
+      "problem": "arxiv-2603.27559",
+      "module": "OMAStatements.S_arxiv_2603_27559",
+      "ok": true,
+      "kind": "statement",
+      "polarity": "proof",
+      "theorem": "OMA.S_arxiv_2603_27559.main",
+      "imports": "Mathlib",
+      "errors": [],
+      "target": "",
+      "verdict": "accepted",
+      "reason": "the statement compiles; it now needs a human review of the translation",
+      "log": "OMASubmission_2802.lean:74:8: warning: declaration uses `sorry`\nOMA_AUDIT_fd9cd26c86d544cfb3c8a5bf80ff9069\n'OMA.S_arxiv_2603_27559.main' depends on axioms: [sorryAx, Quot.sound]"
+    },
+    "proof-verdict.json": {
+      "file": "proofs/arxiv-2603.27559.lean",
+      "type": "proof",
+      "problem": "arxiv-2603.27559",
+      "ok": true,
+      "kind": "open",
+      "polarity": "proof",
+      "theorem": "OMA.solution",
+      "imports": "OMAStatements.S_arxiv_2603_27559",
+      "errors": [],
+      "target": "type_of% @OMA.S_arxiv_2603_27559.main",
+      "decl": "OMA.S_arxiv_2603_27559.main",
+      "prerequisite": "statements/arxiv-2603.27559.lean",
+      "verdict": "accepted",
+      "reason": "kernel accepted; axioms within propext, Classical.choice, Quot.sound",
+      "log": "OMASubmission_2901.lean:139:30: warning: Variable name `hC` is not explicitly referenced.\n\nHint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:\n  [apply] _hC\n\nNote: This linter can be disabled with `set_option linter.unusedVariables false`\nOMASubmission_2901.lean:408:2: warning: `push_neg` has been deprecated. Prefer using `push Not` instead.\nIf you'd rather continue using `push_neg` in your project, you can implement it as follows:\n```\nopen Lean.Parser.Tactic in\nmacro \"push_neg\" cfg:optConfig loc:(location)? : tactic =>\n  `(tactic| push $cfg:optConfig Not $[$loc]?)\n```\nOMASubmission_2901.lean:868:4: warning: `push_neg` has been deprecated. Prefer using `push Not` instead.\nIf you'd rather continue using `push_neg` in your project, you can implement it as follows:\n```\nopen Lean.Parser.Tactic in\nmacro \"push_neg\" cfg:optConfig loc:(location)? : tactic =>\n  `(tactic| push $cfg:optConfig Not $[$loc]?)\n```\nOMASubmission_2901.lean:1004:2: warning: `push_neg` has been deprecated. Prefer using `push Not` instead.\nIf you'd rather continue using `push_neg` in your project, you can implement it as follows:\n```\nopen Lean.Parser.Tactic in\nmacro \"push_neg\" cfg:optConfig loc:(location)? : tactic =>\n  `(tactic| push $cfg:optConfig Not $[$loc]?)\n```\nOMASubmission_2901.lean:1025:5: warning: Variable name `hs` is not explicitly referenced.\n\nHint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:\n  [apply] _hs\n\nNote: This linter can be disabled with `set_option linter.unusedVariables false`\nOMASubmission_2901.lean:1146:2: warning: `push_neg` has been deprecated. Prefer using `push Not` instead.\nIf you'd rather continue using `push_neg` in your project, you can implement it as follows:\n```\nopen Lean.Parser.Tactic in\nmacro \"push_neg\" cfg:optConfig loc:(location)? : tactic =>\n  `(tactic| push $cfg:optConfig Not $[$loc]?)\n```\nOMASubmission_2901.lean:1857:46: warning: Variable name `hsA` is not explicitly referenced.\n\nHint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:\n  [apply] _hsA\n\nNote: This linter can be disabled with `set_option linter.unusedVariables false`\nOMA guard: ok\nOMA_AUDIT_23af24039771a614e8a7d43cdd97555e\n'OMA.solution' depends on axioms: [propext, Classical.choice, Quot.sound]"
+    }
+  },
+  "linter_results": {
+    "statement-lint.json": {
+      "file": "statements/arxiv-2603.27559.lean",
+      "type": "statement",
+      "problem": "arxiv-2603.27559",
+      "module": "OMAStatements.S_arxiv_2603_27559",
+      "ok": true,
+      "kind": "statement",
+      "polarity": "proof",
+      "theorem": "OMA.S_arxiv_2603_27559.main",
+      "imports": "Mathlib",
+      "errors": [],
+      "target": ""
+    },
+    "proof-lint.json": {
+      "file": "proofs/arxiv-2603.27559.lean",
+      "type": "proof",
+      "problem": "arxiv-2603.27559",
+      "ok": true,
+      "kind": "open",
+      "polarity": "proof",
+      "theorem": "OMA.solution",
+      "imports": "OMAStatements.S_arxiv_2603_27559",
+      "errors": [],
+      "target": "type_of% @OMA.S_arxiv_2603_27559.main",
+      "decl": "OMA.S_arxiv_2603_27559.main",
+      "prerequisite": "statements/arxiv-2603.27559.lean"
+    }
+  },
+  "isolated_fixture": {
+    "catalog.json": {
+      "meta": {
+        "upstream": "https://github.com/google-deepmind/formal-conjectures",
+        "upstreamCommit": "9097e2f90e66d2f6244209cb1c07f7120d17ec53",
+        "license": "Apache-2.0 (statements from formal-conjectures)",
+        "counts": {
+          "open": 1952,
+          "known": 1805,
+          "warmup": 168
+        },
+        "total": 3925
+      },
+      "problems": []
+    },
+    "extra.json": {
+      "problems": [
+        {
+          "id": "arxiv-2603.27559"
+        }
+      ]
+    }
+  }
+}
